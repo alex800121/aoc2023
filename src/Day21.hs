@@ -111,7 +111,7 @@ calcCorner limit lenHalf lenSide m = e + o
     odd_m = Map.filter even m
     o = (oddIn * length odd_m) + (oddSide * length (Map.filter (<= oddM) odd_m))
 
-day21 :: IO ()
+day21 :: IO (String, String)
 day21 = do
   input <- drawArray @U.UArray . lines <$> (getDataDir >>= readFile . (++ "/input/input21.txt"))
   let Just start = fst <$> find ((== 'S') . snd) (U.assocs input)
@@ -128,13 +128,14 @@ day21 = do
       cornerN = parMap rpar (calcCorner target (fst start + 1) (maxX - minX + 1) . bfs input Map.empty . (`Map.singleton` 0)) cornerStarts
       sideN = parMap rpar (calcSide target (fst start + 1) (maxX - minX + 1) . bfs input Map.empty . (`Map.singleton` 0)) sideStarts
       day21a = bfs input Map.empty (Map.singleton start 0)
-  putStrLn
-    . ("day21a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . length
     . Map.filter ((&&) <$> (<= 64) <*> even)
     $ day21a
-  putStrLn
-    . ("day21b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ sum cornerN + sum sideN + length (Map.filter odd day21a)
+  pure (finalAnsa, finalAnsb)

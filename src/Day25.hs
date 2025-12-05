@@ -1,76 +1,71 @@
-{-# LANGUAGE TupleSections #-}
-
 module Day25 where
 
+import Data.Array.IArray qualified as I
 import Data.Bifunctor (Bifunctor (..))
-import Data.List (foldl', find, unfoldr)
+import Data.Containers.ListUtils (nubOrd)
+import Data.Function (on)
+import Data.Graph (buildG)
+import Data.IntMap qualified as IM
+import Data.IntSet qualified as IS
+import Data.List (foldl', nubBy, sort)
 import Data.List.Split (splitOn)
-import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust)
-import Data.MultiSet (MultiSet)
-import Data.MultiSet qualified as MS
-import Data.Set (Set)
-import Data.Set qualified as Set
-import Debug.Trace (traceShow)
 import Paths_AOC2023
-import System.Random
-import Control.Monad (join)
-import Control.Parallel.Strategies
 
--- type G = Map (Set String) (MultiSet String)
-type G = Map (Int, Int) (MultiSet (Int, Int))
-
-readInput :: String -> G
-readInput s =
-  Map.fromList
-    . map (bimap ((,1) . (allPoints Map.!)) (MS.fromList . map ((,1) . (allPoints Map.!)) . Set.toList))
-    $ Map.toList s'
+readInput input = g
   where
-    s' =
-      Map.unionsWith (<>)
-        . map f
-        $ lines s
-    f x = Map.fromList $ (a, Set.fromList bs) : map (,Set.singleton a) bs
-      where
-        [a, b] = splitOn ": " x
-        bs = words b
-    allPoints =
+    allV =
       Map.fromList
         . (`zip` [0 ..])
-        . Set.toList
-        $ Map.foldlWithKey' (\acc k xs -> Set.singleton k <> xs <> acc) Set.empty s'
+        . nubOrd
+        . concatMap (concatMap words . splitOn ": ")
+        $ lines input
+    g =
+      buildG
+        (0, Map.size allV - 1)
+        [ (x, y)
+          | l <- lines input,
+            let [a, b] = splitOn ": " l,
+            let x0 = allV Map.! a,
+            c <- words b,
+            let y0 = allV Map.! c,
+            (x, y) <- [(x0, y0), (y0, x0)]
+        ]
 
-contract :: (RandomGen seed) => seed -> G -> Maybe Int
-contract seed0 !g0
-  | s0 > 2 = contract seed1 gNew
-  | l <= 3 = Just $ snd k0 * snd k1
-  | otherwise = Nothing
+bfs f g l starts usedNodes usedEdges
+  | f nexts = (starts, (nexts, IS.size usedNodes'))
+  | otherwise = bfs f g l nexts usedNodes' usedEdges
   where
-    s0 = Map.size g0
-    (n, seed1) = random @Int seed0
-    n0 = n `mod` s0
-    (k0, c0) = Map.elemAt n0 g0
-    k1 = MS.findMin c0
-    l = MS.occur k1 c0
-    c1 = g0 Map.! k1
-    kNew = second (+ snd k1) k0
-    cNew = MS.union (MS.deleteAll k1 c0) (MS.deleteAll k0 c1)
-    gNew' = Map.insert kNew cNew $ Map.delete k1 $ Map.delete k0 g0
-    gNew = foldl' f gNew' (MS.distinctElems cNew)
-    f acc kc = Map.adjust (MS.insertMany kNew (MS.occur kc (gNew' Map.! kNew)) . MS.deleteAll k0 . MS.deleteAll k1) kc acc
+    usedNodes' = IM.keysSet starts <> usedNodes
+    nexts = IM.foldlWithKey' h IM.empty starts
+    h n k li = n <> n'
+      where
+        n' = IM.fromList [(x, k : li) | x <- g I.! k, x `IS.notMember` usedNodes', calcEdge l x k `IS.notMember` usedEdges]
 
-solve !i !g = fromMaybe (solve i' g) (contract i g)
+furthest = bfs IM.null
+
+calcEdge l a b = l * a + b
+
+solve g l start end = snd $ foldl' f (IS.empty, 0) [0 .. 3]
   where
-    i' = snd $ genWord8 i
+    f (e, n) _ =
+      first (h e)
+        . snd
+        $ bfs (\x -> end `IM.member` x || IM.null x) g l (IM.singleton start []) IS.empty e
+    h e x = fst $ foldl' (\(acc, a) y -> (IS.insert (calcEdge l a y) acc, y)) (e, end) (x IM.! end)
 
-day25 :: IO ()
+day25 :: IO (String, String)
 day25 = do
-  m <- readInput <$> (getDataDir >>= readFile . (++ "/input/input25.txt"))
-  putStrLn
-    . ("day25a: " ++)
-    . show
-    . join
-    . find isJust
-    . map (`contract` m)
-    $ unfoldr (\x -> let (_, g) = genWord8 x in Just (g, g)) (mkStdGen 0)
+  g <- readInput <$> (getDataDir >>= readFile . (++ "/input/input25.txt"))
+  let l = length g
+      Just ((start, _), _) = IM.minViewWithKey . fst $ furthest g l (IM.singleton 0 []) IS.empty IS.empty
+      Just ((end, _), _) = IM.minViewWithKey . fst $ furthest g l (IM.singleton start []) IS.empty IS.empty
+      ans = solve g l start end
+  let
+   !finalAnsa
+    = show
+    $ ans * (l - ans)
+  let
+   !finalAnsb
+    = "Merry Christmas!!!"
+  pure (finalAnsa, finalAnsb)

@@ -76,7 +76,7 @@ day24b hs = invM * n
     n = Matrix.fromLists $ map (: []) $ b ++ d ++ f
     Right invM = Matrix.inverse m
 
-day24 :: IO ()
+day24 :: IO (String, String)
 day24 = do
   input <- lines <$> (getDataDir >>= readFile . (++ "/input/input24.txt"))
   -- input <- lines <$> readFile "input/test24.txt"
@@ -86,19 +86,20 @@ day24 = do
       !xs = pick 2 hails
   -- minA = 7
   -- maxA = 27
-  putStrLn
-    . ("day24a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     -- . mconcat
     . length
     -- . filter id
     . filter (\[x, y] -> solveXY minA maxA x y)
     $ xs
-  putStrLn
-    . ("day24b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . round
     . sum
     . take 3
     . Matrix.toList
     $ day24b hails
+  pure (finalAnsa, finalAnsb)

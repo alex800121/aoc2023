@@ -36,16 +36,17 @@ day9a = buildFormula
 
 -- test = scanl1 subtract [10, 13, 16, 21, 30, 45, 68]
 
-day9 :: IO ()
+day9 :: IO (String, String)
 day9 = do
   input <- map (map (read @Int) . words) . lines <$> (getDataDir >>= readFile . (++ "/input/input9.txt"))
-  putStrLn
-    . ("day9a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     $ map (\x -> buildFormula x (length x)) input
-  putStrLn
-    . ("day9b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     $ map (\x -> buildFormula x (-1)) input
+  pure (finalAnsa, finalAnsb)

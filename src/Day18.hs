@@ -99,26 +99,27 @@ walk = f (0.5, 0.5) . angles
         i' = f0 i
     f _ _ = []
 
-day18 :: IO ()
+day18 :: IO (String, String)
 day18 = do
   -- input <- map (fromJust . parseMaybe readInput) . lines <$> readFile "input/test18.txt"
   input <- map (fromJust . parseMaybe readInput) . lines <$> (getDataDir >>= readFile . (++ "/input/input18.txt"))
   let (hole, holeR, holeL) = dig $ map fst input
       frl = angles $ map snd input
       f = round . (/ 2) . abs . shoelace
-  putStrLn
-    . ("day18a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . uncurry max
     . bimap f f
     . unzip
     . walk
     $ map fst (input ++ take 1 input)
-  putStrLn
-    . ("day18b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . uncurry max
     . bimap f f
     . unzip
     . walk
     $ map snd (input ++ take 1 input)
+  pure (finalAnsa, finalAnsb)

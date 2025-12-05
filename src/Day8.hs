@@ -39,7 +39,7 @@ mapParser s = Map.singleton start (f1, f2)
     (f1, s'') = splitAt 3 $ drop 4 s'
     f2 = take 3 $ drop 2 s''
 
-day8 :: IO ()
+day8 :: IO (String, String)
 day8 = do
   -- ins : m : _ <- splitOn "\n\n" <$> readFile "input/test8.txt"
   ins : m : _ <- splitOn "\n\n" <$>(getDataDir >>= readFile . (++ "/input/input8.txt")) 
@@ -48,11 +48,12 @@ day8 = do
       starts = filter ((== 'A') . last) $ Map.keys initMap
       cycles = map (buildCycle initMap (V.fromList ins) (length ins) 0 0 Map.empty) starts
       zs = map (foldr1 gcd . concat . Map.elems . Map.filterWithKey (\k _ -> last k == 'Z')) cycles
-  putStrLn
-    . ("day8a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ a
-  putStrLn
-    . ("day8b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ foldr1 lcm zs
+  pure (finalAnsa, finalAnsb)

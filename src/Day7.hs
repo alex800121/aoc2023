@@ -62,23 +62,24 @@ instance Show Hand where
 instance Read Hand where
   readPrec = lift $ H <$> many (fromChar <$> get)
 
-day7 :: IO ()
+day7 :: IO (String, String)
 day7 = do
   input <- map ((\(x : y : _) -> (read @Hand x, read @Int y)) . words) . lines <$> (getDataDir >>= readFile . (++ "/input/input7.txt"))
   -- input <- map ((\(x : y : _) -> (read @Hand x, read @Int y)) . words) . lines <$> readFile "input/test7.txt"
-  putStrLn
-    . ("day7a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     . zipWith (*) [1 ..]
     . map snd
     . sortBy (flip compareA `on` fst)
     $ input
-  putStrLn
-    . ("day7b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     . zipWith (*) [1 ..]
     . map snd
     . sortBy (flip compareB `on` fst)
     $ map (first convertHand) input
+  pure (finalAnsa, finalAnsb)

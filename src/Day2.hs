@@ -46,19 +46,20 @@ data Color
 day2b :: Game -> Int
 day2b = V.foldr (*) 1 . foldr (V.zipWith max) (V.fromList [0, 0, 0]) . _bag
 
-day2 :: IO ()
+day2 :: IO (String, String)
 day2 = do
   Just input <- traverse (parseMaybe parseGame) . lines <$> (getDataDir >>= readFile . (++ "/input/input2.txt"))
-  putStrLn
-    . ("day2a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     . map _id
     . filter (validGame day2aBag)
     $ input
-  putStrLn
-    . ("day2b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     . map day2b
     $ input
+  pure (finalAnsa, finalAnsb)

@@ -43,17 +43,18 @@ calc x y = calc' x y
               else 0
       '?' -> calc' ss ns' + calc'' ('#' : ss) ns'
 
-day12 :: IO ()
+day12 :: IO (String, String)
 day12 = do
   input <- map inputParser . lines <$>(getDataDir >>= readFile . (++ "/input/input12.txt")) 
   -- input <- map inputParser . lines <$> readFile "input/test12.txt"
-  putStrLn
-    . ("day12a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     $ parMap rpar (uncurry calc) input
-  putStrLn
-    . ("day12b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     $ parMap rpar (\(x, y) -> calc (intercalate "?" $ replicate 5 x) (concat $ replicate 5 y)) input
+  pure (finalAnsa, finalAnsb)

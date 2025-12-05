@@ -102,19 +102,6 @@ expand s0 m = go Set.empty m' [s0]
               length ls <= 3
           ]
 
-day23 :: IO ()
-day23 = do
-  (m, start, end, n) <- readInput <$> (getDataDir >>= readFile . (++ "/input/input23.txt"))
-  let m' = expand start m
-  putStrLn
-    . ("day23a: " ++)
-    . show
-    $ getMax @Int (solve m start end) + n
-  putStrLn
-    . ("day23b: " ++)
-    . show
-    $ getMax @Int (solve m' start end) + n
-
 charToDir :: Char -> Maybe Direction
 charToDir 'v' = Just South
 charToDir '^' = Just North
@@ -127,3 +114,17 @@ dirToChar South = 'v'
 dirToChar North = '^'
 dirToChar West = '<'
 dirToChar East = '>'
+
+day23 :: IO (String, String)
+day23 = do
+  (m, start, end, n) <- readInput <$> (getDataDir >>= readFile . (++ "/input/input23.txt"))
+  let m' = expand start m
+  let
+   !finalAnsa
+    = show
+    $ getMax @Int (solve m start end) + n
+  let
+   !finalAnsb
+    = show
+    $ getMax @Int (solve m' start end) + n
+  pure (finalAnsa, finalAnsb)

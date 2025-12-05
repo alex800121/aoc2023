@@ -17,7 +17,7 @@ expandLine :: Int -> (String -> Bool) -> [String] -> [String]
 expandLine _ _ [] = []
 expandLine n f (x : xs) = if f x then replicate n x ++ expandLine n f xs else x : expandLine n f xs
 
-day11 :: IO ()
+day11 :: IO (String, String)
 day11 = do
   input <- lines <$>(getDataDir >>= readFile . (++ "/input/input11.txt")) 
   -- input <- lines <$> readFile "input/test11.txt"
@@ -30,11 +30,12 @@ day11 = do
       galaxies3 = Map.keys $ drawMap (\case '#' -> Just (); _ -> Nothing) expanded3
       day11a = f galaxies
       diff = f galaxies3 - f galaxies
-  putStrLn
-    . ("day11a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ day11a
-  putStrLn
-    . ("day11b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ day11a + ((1000000 - 2) * diff)
+  pure (finalAnsa, finalAnsb)

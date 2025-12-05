@@ -70,7 +70,7 @@ calcFall support = map (\x -> Set.size (go Set.empty (Set.singleton x)) - 1) [l 
         acc' = Set.union xs acc
         xs' = Set.unions $ Set.map ds xs
 
-day22 :: IO ()
+day22 :: IO (String, String)
 day22 = do
   (g, vToN, nToV) <-
     graphFromEdges
@@ -85,12 +85,13 @@ day22 = do
       <$> (getDataDir >>= readFile . (++ "/input/input22.txt"))
   -- <$> (getDataDir >>= readFile . (++ "/input/test22.txt"))
   let ans = calcFall g
-  putStrLn
-    . ("day22a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . length
     $ filter (== 0) ans
-  putStrLn
-    . ("day22b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ sum ans
+  pure (finalAnsa, finalAnsb)

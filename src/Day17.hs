@@ -9,7 +9,7 @@ import Data.Bits (Bits (..))
 import Data.Char (digitToInt)
 import Data.Maybe (fromMaybe)
 import Data.PQueue.Prio.Min qualified as Q
-import Data.Vector.Mutable qualified as V
+import Data.Vector.Strict.Mutable qualified as V
 import Data.Vector.Unboxed.Mutable qualified as U
 import Debug.Trace (traceShow, traceShowM)
 import MyLib (Direction (..), drawArray, toIndex)
@@ -63,45 +63,15 @@ astar minRun maxRun m = runST $ do
 
 manhattan (a, b) (c, d) = abs (a - c) + abs (b - d)
 
-day17 :: IO ()
+day17 :: IO (String, String)
 day17 = do
   input <- A.amap digitToInt . drawArray @Array . lines <$> (getDataDir >>= readFile . (++ "/input/input17.txt"))
-  -- input <- A.amap digitToInt . drawArray @Array . lines <$> (getDataDir >>= readFile . (++ "/input/test17.txt"))
-  putStrLn
-    . ("day17a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ astar 1 3 input
-  putStrLn
-    . ("day17b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ astar 4 10 input
-
--- astar minRun maxRun m end start = runST $ do
---   v <- V.replicate (toInt end maxBound + 1) maxBound
---   mapM_ (\x -> V.write v (uncurry toInt x) 0) starts
---   go v (Q.fromList (map ((manhattan start end, ) . (0, )) starts))
---   where
---     starts = [(start, d) | d <- [South, East]]
---     toInt (x, y) d = x * maxy * 2 + y * 2 + (fromEnum d `mod` 2)
---     !maxy = snd end + 1
---     go :: STVector s Int -> Q.MinPQueue Int (Int, (Index, Direction)) -> ST s (Maybe Int)
---     go travelled Q.Empty = pure Nothing
---     go travelled ((hue, g@(len, (s, d))) Q.:< qs)
---       | s == end = pure $ Just len
---       | otherwise = (f minRun maxRun 0 len (succ d) s >=> f minRun maxRun 0 len (pred d) s >=> go travelled) qs
---       where
---         f min max run n d i@(x, y) q
---           | run' > max || not (A.inRange (start, end) i') = pure q
---           | Just n' <- m A.!? i',
---             n'' <- n + n',
---             hue <- n'' + manhattan i' end = do
---               b <- V.read travelled e'
---               if run' < min || b <= n''
---                 then f min max run' n'' d i' q
---                 else
---                   V.write travelled e' n''
---                     >> f min max run' n'' d i' (Q.insert hue (n'', (i', d)) q)
---           where
---             !i' = bimap (+ x) (+ y) (toIndex d)
---             !run' = succ run
---             e' = toInt i' d
+  pure (finalAnsa, finalAnsb)

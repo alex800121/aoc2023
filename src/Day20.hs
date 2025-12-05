@@ -127,15 +127,16 @@ readInput s =
 
 isConj ffLen x = x >= 2 + ffLen
 
-day20 :: IO ()
+day20 :: IO (String, String)
 day20 = do
   (keyMap, (ffLen, (ref, state))) <- readInput <$> (getDataDir >>= readFile . (++ "/input/input20.txt"))
   let iTargets = foldl' setBit 0 $ map (keyMap Map.!) targets
-  putStrLn
-    . ("day20a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ solveA ffLen ref state
-  putStrLn
-    . ("day20b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ solveB ffLen ref state iTargets
+  pure (finalAnsa, finalAnsb)

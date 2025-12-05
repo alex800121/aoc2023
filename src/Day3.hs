@@ -30,7 +30,7 @@ getParts = f 0 0
 
 surroundings = [(x, y) | x <- [-1 .. 1], y <- [-1 .. 1], (x, y) /= (0, 0)]
 
-day3 :: IO ()
+day3 :: IO (String, String)
 day3 = do
   -- (rawParts, gondolas) <- getParts <$> readFile "input/test3.txt"
   (rawParts, gondolas) <- getParts <$> (getDataDir >>= readFile . (++ "/input/input3.txt"))
@@ -46,15 +46,16 @@ day3 = do
                   $ Set.filter (Set.member k . fst) parts
             )
             gondolas'
-  putStrLn
-    . ("day3a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     . map snd
     . Set.toList
     $ parts
-  putStrLn
-    . ("day3b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     $ rawGears
+  pure (finalAnsa, finalAnsb)

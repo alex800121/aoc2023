@@ -31,23 +31,24 @@ useMapRange ((start, end, offset) : xs) (sStart, sEnd) = lowerRange ++ midRange 
     midRange = [(x + offset, y + offset) | let y = min end sEnd, let x = max start sStart, x < y]
     upperRange = concatMap (useMapRange xs) [(x, y) | let x = max end sStart, let y = sEnd, x < y]
 
-day5 :: IO ()
+day5 :: IO (String, String)
 day5 = do
   -- x : xs <- splitOn "\n\n" <$> readFile "input/test5.txt"
   x : xs <- splitOn "\n\n" <$> (getDataDir >>= readFile . (++ "/input/input5.txt"))
   let input = map (fixMap . readMap) xs
       seeds = map (read @Int) . tail . words $ x
       seedRange = map (\(x : y : _) -> (x, x + y)) $ chunksOf 2 seeds
-  putStrLn
-    . ("day5a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . minimum
     $ map (\x -> foldl' (flip useMap) x input) seeds
-  putStrLn
-    . ("day5b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . minimum
     . map fst
     $ concatMap (\x -> foldl' (\acc y -> concatMap (useMapRange y) acc) [x] input) seedRange
 
 -- \$ map (\x -> scanl' (\acc y -> concatMap (useMapRange y) acc) [x] input) seedRange
+  pure (finalAnsa, finalAnsb)

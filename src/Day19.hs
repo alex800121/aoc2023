@@ -166,23 +166,24 @@ parseXMASLens =
 calcXMAS :: XMASI -> Int
 calcXMAS x = sum $ map ($ x) [_getX, _getM, _getA, _getS]
 
-day19 :: IO ()
+day19 :: IO (String, String)
 day19 = do
   -- x : y : _ <- map lines . splitOn "\n\n" <$> readFile "input/test19.txt"
   x : y : _ <- map lines . splitOn "\n\n" <$> (getDataDir >>= readFile . (++ "/input/input19.txt"))
   let rules = Map.unions $ mapMaybe (parseMaybe parseRules) x
       xmas = mapMaybe (parseMaybe parseXMAS) y
-  putStrLn
-    . ("day19a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     . map calcXMAS
     $ filter ((== Accept) . applyRules rules (Next "in")) xmas
-  putStrLn
-    . ("day19b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     . map (product . fmap (uncurry subtract))
     . (Map.! Accept)
     . applyRulesR rules
     $ Map.singleton (Next "in") [defaultXMASR]
+  pure (finalAnsa, finalAnsb)

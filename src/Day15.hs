@@ -41,19 +41,19 @@ day15b s = runST $ do
 calc :: [(a, Int)] -> Int
 calc = sum . zipWith (*) [1 ..] . map snd
 
-day15 :: IO ()
+day15 :: IO (String, String)
 day15 = do
   input <- splitOn "," . init <$>(getDataDir >>= readFile . (++ "/input/input15.txt")) 
-  putStrLn
-    . ("day15a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     $ map day15a input
-  putStrLn
-    . ("day15b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     . V.imap (\i x -> calc x * (i + 1))
     . day15b
     $ input
-
+  pure (finalAnsa, finalAnsb)

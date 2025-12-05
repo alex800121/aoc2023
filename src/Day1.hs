@@ -17,15 +17,16 @@ f digits s = 10 * x + y
     x = head xy
     y = last xy
 
-day1 :: IO ()
+day1 :: IO (String, String)
 day1 = do
   -- input <- lines <$> readFile "input/test1.txt"
   input <- lines <$> (getDataDir >>= readFile . (++ "/input/input1.txt"))
   let a = sum $ map (f digitsA) input
       b = sum $ map (f (digitsA ++ digitsB)) input
-  putStrLn
-    . ("day1a: " ++)
-    $ show a
-  putStrLn
-    . ("day1b: " ++)
-    $ show b
+  let
+   !finalAnsa
+    = show a
+  let
+   !finalAnsb
+    = show b
+  pure (finalAnsa, finalAnsb)

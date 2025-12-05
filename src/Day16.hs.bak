@@ -90,18 +90,19 @@ reflect' '|' (dx, dy) | dy == 0 = [(0, 1), (0, -1)]
 reflect' '-' (dx, dy) | dx == 0 = [(1, 0), (-1, 0)]
 reflect' _ d = [d]
 
-day16 :: IO ()
+day16 :: IO (String, String)
 day16 = do
   input <- drawArray @Array . lines <$> (getDataDir >>= readFile . (++ "/input/input16.txt"))
   -- input <- drawArray @Array . lines <$> (getDataDir >>= readFile . (++ "/input/test16.txt"))
   let (b, xymap) = buildXYMap input
-  putStrLn
-    . ("day16a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ skipWalk xymap input ((0, 0), East)
-  putStrLn
-    . ("day16b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . maximum
     . parMap rpar (skipWalk xymap input)
     $ getStarts input
+  pure (finalAnsa, finalAnsb)

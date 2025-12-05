@@ -39,19 +39,20 @@ day4b ((c, i) : xs) = (c, i) : day4b xs'
     ys = replicate matched i ++ repeat 0
     f y = fmap (+ y)
 
-day4 :: IO ()
+day4 :: IO (String, String)
 day4 = do
   -- input <- mapMaybe (parseMaybe cardParser) . lines <$> readFile "input/test4.txt"
   input <- mapMaybe (parseMaybe cardParser) . lines <$> (getDataDir >>= readFile . (++ "/input/input4.txt"))
-  putStrLn
-    . ("day4a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     $ map day4a input
-  putStrLn
-    . ("day4b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . sum
     . map snd
     . day4b
     $ map (,1) input
+  pure (finalAnsa, finalAnsb)

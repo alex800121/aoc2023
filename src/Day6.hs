@@ -15,17 +15,18 @@ testInput = [(7, 9), (15, 40), (30, 200)]
 
 -- x * (7 - x)
 -- = -(x^2) + 7x
-day6 :: IO ()
+day6 :: IO (String, String)
 day6 = do
   input <- lines <$> (getDataDir >>= readFile . (++ "/input/input6.txt"))
   let day6a = product $ map g . (\(x : y : _) -> zip x y) . map (map read . tail . words) $ input
       input' = (\(x : y : _) -> g (read x, read y)) $ map (filter (/= ' ') . last . splitOn ":") input
   -- day6b = g input'
-  putStrLn
-    . ("day6a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ day6a
-  putStrLn
-    . ("day6b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ input'
+  pure (finalAnsa, finalAnsb)

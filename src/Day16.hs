@@ -116,17 +116,18 @@ cReflect a (d, i) = [(d', i) | d' <- ds]
       '|' | d == East || d == West -> [succ d, pred d]
       _ -> [d]
 
-day16 :: IO ()
+day16 :: IO (String, String)
 day16 = do
   input <- drawArray @UArray . lines <$> (getDataDir >>= readFile . (++ "/input/input16.txt"))
   let xymap = buildXYMap input
-  putStrLn
-    . ("day16a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ calcBeam input xymap (East, (0, 0))
-  putStrLn
-    . ("day16b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . maximum
     . parMap rpar (calcBeam input xymap)
     $ getStarts input
+  pure (finalAnsa, finalAnsb)

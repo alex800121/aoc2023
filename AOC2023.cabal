@@ -66,6 +66,7 @@ benchmark main-bench
 library
     import: shared
     exposed-modules:
+        Solve,
         Day1,
         Day2,
         Day3,
@@ -134,7 +135,8 @@ executable AOC2023
         Day23,
         Day24,
         Day25,
-        Paths_AOC2023
+        Paths_AOC2023,
+        Solve
 
     ghc-options: -threaded -rtsopts "-with-rtsopts=-N -T" -O2
     hs-source-dirs:   app, src
